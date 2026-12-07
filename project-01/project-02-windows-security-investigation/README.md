@@ -69,7 +69,7 @@ Three events were recognised by the computer user as their own activity.
 
 Three events could not be confirmed by the user and therefore remain unverified.
 
-Five inspected events showed the source address 127.0.0.1. The source address for the sixth event requires further validation.
+All six inspected events showed the source address 127.0.0.1. The source address for the sixth event requires further validation.
 
 The presence of svchost.exe in the inspected event's process information does not, by itself, indicate malicious activity.
 
