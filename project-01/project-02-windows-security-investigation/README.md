@@ -96,11 +96,11 @@ The available evidence does not establish a successful account compromise or con
 
 The following screenshots document the investigation:
 
-### 1. Filtered Failed Logon Events
+### i. Filtered Failed Logon Events
 
 ![Filtered Windows Security Events](./failed-logon-events.png.png)
 
-### 2. Failed Logon Event Details
+### ii. Failed Logon Event Details
 
 ![Windows Event 4625 Details](./failed-logon-event-details.png.png)
 
