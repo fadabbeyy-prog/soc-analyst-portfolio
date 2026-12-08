@@ -96,8 +96,13 @@ The available evidence does not establish a successful account compromise or con
 
 The following screenshots document the investigation:
 
-- `failed-logon-events.png` — Filtered list of six failed logon events.
-- `failed-logon-event-details.png` — Event 4625 failure details.
+### 1. Filtered Failed Logon Events
+
+![Filtered Windows Security Events](./failed-logon-events.png)
+
+### 2. Failed Logon Event Details
+
+![Windows Event 4625 Details](./failed-logon-event-details.png)
 
 The original EVTX export was retained locally for investigation purposes and is not included in this public repository.
 
