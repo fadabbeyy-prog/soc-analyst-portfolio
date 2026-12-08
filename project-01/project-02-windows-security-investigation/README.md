@@ -98,11 +98,11 @@ The following screenshots document the investigation:
 
 ### 1. Filtered Failed Logon Events
 
-![Filtered Windows Security Events](./failed-logon-events.png)
+![Filtered Windows Security Events](./failed-logon-events.png.png)
 
 ### 2. Failed Logon Event Details
 
-![Windows Event 4625 Details](./failed-logon-event-details.png)
+![Windows Event 4625 Details](./failed-logon-event-details.png.png)
 
 The original EVTX export was retained locally for investigation purposes and is not included in this public repository.
 
