@@ -3,121 +3,158 @@
 
 ## 1. Overview
 
-This project investigates Windows Security Event Logs to identify and assess failed authentication attempts on a Windows 11 computer.
+This project demonstrates a practical investigation of Windows Security Event Logs using a controlled authentication test environment on Windows 11.
 
-The investigation focuses on Event ID 4625 (Failed Logon), examining failure reasons, authentication details, source addresses, timestamps, and user confirmation.
+A dedicated local test account, SOC-LabUser, was created to generate and investigate failed and successful login activity.
+
+The investigation focuses on identifying authentication events, examining failure codes, interpreting logon types, and documenting findings using Windows Event Viewer.
 
 ## 2. Objectives
 
-- Investigate failed Windows logon events.
-- Understand Windows authentication failure codes.
-- Examine logon types and source network addresses.
-- Identify potentially suspicious authentication patterns.
-- Distinguish recognised user activity from unverified activity.
-- Document investigation findings and recommendations.
+- Investigate failed login events (Event ID 4625).
+- Investigate successful login events (Event ID 4624).
+- Understand Windows authentication status and sub-status codes.
+- Identify interactive logon activity.
+- Distinguish user authentication events from background SYSTEM activity.
+- Capture evidence and document investigation findings.
 
 ## 3. Tools Used
 
 - Windows 11
 - Windows Event Viewer
 - Windows Security Logs
+- Local Windows test account
 - GitHub
 
-## 4. Investigation Scope
+## 4. Lab Environment
 
-The Windows Security log was filtered using Event ID 4625.
+A dedicated standard local Windows account was created:
 
-A total of six failed logon events were identified.
+**Test account:** SOC-LabUser
 
-The events occurred between 29 November and 4 December 2026.
+The account was used to perform controlled authentication tests without deliberately locking or modifying the normal user account.
 
-## 5. Event Analysis
+## 5. Test 1 — Failed Login Investigation
 
-The investigated events contained the following authentication failure information:
+An intentionally incorrect password was entered once for the SOC-LabUser account.
+
+Windows Security recorded the attempt as Event ID 4625.
+
+### Observed Event Details
 
 | Field | Observed value |
 |---|---|
 | Event ID | 4625 |
-| Failure reason | Unknown username or bad password |
+| Account Name | SOC-LabUser |
+| Date | 17 December 2026 |
+| Time | 17:01:57 |
+| Failure Reason | Unknown user name or bad password |
 | Status | 0xC000006D |
 | Sub-status | 0xC000006A |
-| Logon type (inspected event) | 2 — Interactive |
-| Source address (five inspected events) | 127.0.0.1 |
+| Result | Audit Failure |
 
-The sub-status 0xC000006A indicates an incorrect password.
+### Analysis
 
-The address 127.0.0.1 is the local loopback address. It indicates that the recorded authentication request originated locally rather than from an external IP address.
+The sub-status code 0xC000006A indicates an incorrect password.
 
-## 6. Investigation Timeline
+The event confirms that Windows Security auditing recorded the controlled failed authentication attempt against the SOC-LabUser account.
 
-| Date | Time | Event ID | User recognition | Assessment |
-|---|---|---|---|---|
-| 29 Nov 2026 | 11:41:27 | 4625 | Unsure | Unverified |
-| 29 Nov 2026 | 13:23:39 | 4625 | Unsure | Unverified |
-| 29 Nov 2026 | 15:15:16 | 4625 | Unsure | Unverified |
-| 2 Dec 2026 | 13:56:08 | 4625 | Confirmed | Recognised activity |
-| 3 Dec 2026 | 13:57:35 | 4625 | Confirmed | Recognised activity |
-| 4 Dec 2026 | 10:28:08 | 4625 | Confirmed | Recognised activity |
+## 6. Test 2 — Successful Login Investigation
 
-## 7. Key Findings
+The correct password was subsequently entered for SOC-LabUser.
 
-Six failed logon events were identified.
+Windows Security recorded the successful authentication as Event ID 4624.
 
-All six inspected events showed the incorrect-password sub-status 0xC000006A.
+### Observed Event Details
 
-Three events were recognised by the computer user as their own activity.
+| Field | Observed value |
+|---|---|
+| Event ID | 4624 |
+| Account Name | SOC-LabUser |
+| Date | 17 December 2026 |
+| Time | 17:20:58 |
+| Logon Type | 2 — Interactive |
+| Elevated Token | No |
+| Impersonation Level | Impersonation |
+| Result | Audit Success |
 
-Three events could not be confirmed by the user and therefore remain unverified.
+### Analysis
 
-All six inspected events showed the source address 127.0.0.1. The source address for the sixth event requires further validation.
+The New Logon section confirmed that SOC-LabUser was the account successfully authenticated.
 
-The presence of svchost.exe in the inspected event's process information does not, by itself, indicate malicious activity.
+Logon Type 2 indicates an interactive logon.
 
-## 8. SOC Analyst Assessment
+The Impersonation Level describes the security context available to a process and does not, by itself, indicate malicious impersonation.
 
-The investigation identified three recognised failed authentication attempts and three unverified attempts.
+## 7. Understanding Windows Authentication Events
 
-The unverified events require further investigation before they can be classified as legitimate or suspicious.
+| Event ID | Description | Investigation purpose |
+|---|---|---|
+| 4624 | Successful logon | Identify successful authentication |
+| 4625 | Failed logon | Identify unsuccessful authentication attempts |
+| 4740 | Account locked out | Investigate account lockout activity |
 
-The available evidence does not establish a successful account compromise or confirm a brute-force attack.
+These event IDs are useful when investigating Windows authentication activity.
 
-**Initial assessment: Further investigation required.**
+## 8. Key Findings
 
-## 9. Recommended Actions
+The controlled investigation produced the following results:
 
-- Review the full details of the three unverified events.
-- Verify the source address and authentication details for the remaining event.
-- Examine related successful logon events (Event ID 4624).
-- Check for account lockout events (Event ID 4740).
-- Investigate recurring authentication failures and their originating processes.
-- Continue monitoring Windows Security logs for unusual authentication activity.
+1. An incorrect password generated Event ID 4625 for SOC-LabUser.
+2. The failed authentication contained status 0xC000006D and sub-status 0xC000006A.
+3. A subsequent successful sign-in generated Event ID 4624 for SOC-LabUser.
+4. The successful login used Logon Type 2 (Interactive).
+5. Multiple Event ID 4624 records were present, demonstrating the importance of inspecting the New Logon account rather than relying on the event ID alone.
 
-## 10. Evidence
+## 9. Account Lockout Investigation
 
-The following screenshots document the investigation:
+Event ID 4740 was identified as the Windows account lockout event of interest.
 
-### I. Filtered Failed Logon Events
+A controlled account lockout was not deliberately triggered during this investigation.
 
-![Filtered Windows Security Events](./failed-logon-events.png.png)
+Further testing of account lockout behaviour remains outstanding.
 
-### II. Failed Logon Event Details
+## 10. Recommendations
 
-![Windows Event 4625 Details](./failed-logon-event-details.png.png)
+- Monitor repeated failed authentication attempts.
+- Investigate unexpected successful logons following failed attempts.
+- Review account names, logon types, timestamps and source addresses.
+- Correlate authentication events when investigating suspicious activity.
+- Monitor account lockout events.
+- Preserve relevant Windows Security event evidence.
 
-The original EVTX export was retained locally for investigation purposes and is not included in this public repository.
+## 11. Evidence Screenshots
 
-## 11. Limitations
+### Failed Login — Event ID 4625
 
-This investigation was conducted on a single Windows 11 computer.
+![Controlled failed login details](./controlled-failed-logon-4625.png)
 
-The available evidence represents a limited set of failed authentication events and does not establish malicious intent.
+### Failed Login Results
 
-User confirmation was used as one part of the assessment, but further technical validation is required for the unverified events.
+![Failed login results](<./Failed login results list.png>)
 
-## 12. Conclusion
+### Successful Login — Event ID 4624
 
-This project demonstrates practical investigation of Windows Security Event Logs using Event Viewer.
+![Successful login details](./successful-logon-event-details.png)
 
-It covers failed logon identification, authentication failure codes, source address analysis, event timelines, and evidence-based SOC assessment.
+### Successful Login Results
 
-The investigation highlights the importance of validating suspicious activity before classifying it as a security incident.
+![Successful login results](./controlled-successful-logon-list.png)
+
+## 12. Limitations
+
+This investigation was conducted on a single Windows 11 computer using a local test account.
+
+The tests demonstrate controlled authentication behaviour and do not represent a full enterprise security incident.
+
+Account lockout testing, remote authentication analysis, and additional correlation activities remain outstanding.
+
+## 13. Conclusion
+
+This project demonstrates practical Windows Security Event Log investigation using Event Viewer.
+
+The controlled tests successfully generated and identified failed and successful authentication events.
+
+The investigation provided practical experience interpreting Windows authentication events, examining security status codes, understanding logon types, and documenting evidence.
+
+The project demonstrates foundational SOC Analyst skills in Windows authentication monitoring and security event investigation.
