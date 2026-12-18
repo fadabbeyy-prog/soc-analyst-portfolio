@@ -135,7 +135,7 @@ Further testing of account lockout behaviour remains outstanding.
 
 ### Successful Login — Event ID 4624
 
-![Successful login details](./successful-logon-event-details.png)
+![Successful login details](./Successful login details — Event 4624)
 
 ### Successful Login Results
 
