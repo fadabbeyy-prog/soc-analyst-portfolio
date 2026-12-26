@@ -1,0 +1,5 @@
+source="brute_force_auth_logs.csv" EventID=4625
+| bin _time span=5m
+| stats count as Failed_Attempts by _time SourceIP Username
+| where Failed_Attempts >= 5
+| sort - Failed_Attempts
